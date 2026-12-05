@@ -1,73 +1,54 @@
-/* script.js - hamburger, carousel, and reveal-on-scroll */
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Hamburger toggle
-  const hamburger = document.getElementById("hamburger");
+  const menuToggle = document.getElementById("menu-toggle");
   const navLinks = document.getElementById("nav-links");
-  hamburger && hamburger.addEventListener("click", () => {
-    navLinks.classList.toggle("show");
-    // animate hamburger lines
-    hamburger.classList.toggle("open");
+
+  // Mobile navigation
+  function closeMenu() {
+    navLinks.classList.remove("show");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+  }
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+
+    menuToggle.setAttribute("aria-expanded", String(!isOpen));
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Open navigation menu" : "Close navigation menu"
+    );
+
+    navLinks.classList.toggle("show", !isOpen);
   });
 
-  // Simple Carousel (supports prev/next + auto-play)
-  const carouselInner = document.querySelector(".carousel-inner");
-  const items = document.querySelectorAll(".carousel-item");
-  const prevBtn = document.getElementById("prev");
-  const nextBtn = document.getElementById("next");
-  let idx = 0;
-  const total = items.length;
-  let carouselWidth = carouselInner ? carouselInner.clientWidth : 0;
+  // Close menu after selecting a navigation link
+  navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", closeMenu);
+  });
 
-  function goTo(i) {
-    idx = (i + total) % total;
-    if (carouselInner) {
-      carouselInner.style.transform = `translateX(-${idx * 100}%)`;
+  // Close menu on Escape
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeMenu();
+      menuToggle.focus();
     }
+  });
+
+  // Close menu when clicking outside
+  document.addEventListener("click", event => {
+    if (
+      !menuToggle.contains(event.target) &&
+      !navLinks.contains(event.target)
+    ) {
+      closeMenu();
+    }
+  });
+
+  // Current year
+  const year = document.getElementById("current-year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
   }
-  // controls
-  prevBtn && prevBtn.addEventListener("click", () => goTo(idx - 1));
-  nextBtn && nextBtn.addEventListener("click", () => goTo(idx + 1));
-
-  // autoplay
-  let autoplay = setInterval(() => goTo(idx + 1), 5000);
-  // pause on hover
-  const carousel = document.querySelector(".carousel");
-  if (carousel) {
-    carousel.addEventListener("mouseenter", () => clearInterval(autoplay));
-    carousel.addEventListener("mouseleave", () => autoplay = setInterval(() => goTo(idx + 1), 5000));
-  }
-
-  // Resize handler to keep correct transform (if layout changes)
-  window.addEventListener("resize", () => {
-    // force reapply transform
-    goTo(idx);
-  });
-
-  // Reveal on scroll using IntersectionObserver
-  const reveals = document.querySelectorAll(".reveal, .card, .company-into, footer");
-  const obsOptions = { root: null, rootMargin: "0px 0px -80px 0px", threshold: 0.12 };
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add("active");
-      }
-    });
-  }, obsOptions);
-  reveals.forEach(el => {
-    observer.observe(el);
-  });
-
-  // Close mobile menu when clicking a nav link (helpful UX)
-  document.querySelectorAll("#nav-links a").forEach(a => {
-    a.addEventListener("click", () => {
-      if (navLinks.classList.contains("show")) navLinks.classList.remove("show");
-    });
-  });
-
-  // Accessibility: keyboard support for carousel arrows
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') goTo(idx - 1);
-    if (e.key === 'ArrowRight') goTo(idx + 1);
-  });
-
 });
